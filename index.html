@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Defender for Cloud – Überblick</title>
+<script>
+  (() => {
+    const p = new URLSearchParams(location.search).get("theme");
+    document.documentElement.setAttribute("data-theme", p || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #faf9f8; --surface: #ffffff; --surface2: #f3f2f1; --line: #e1dfdd; --line-strong: #c8c6c4;
+  --text: #201f1e; --muted: #605e5c; --soft: #8a8886;
+  --brand: #0f6cbd; --brand-h: #115ea3; --brand-tint: #ebf3fc; --brand-line: #b4d6fa;
+  --warn: #8a5300; --warn-tint: #fff4ce; --warn-line: #f2dd9b;
+  --hero1: #e8f1fb; --hero2: #f1ecf8; --hero3: #faf9f8;
+  --p-cspm: #0f6cbd; --p-dev: #7a4fc2; --p-ai: #0b8a6f; --p-cwpp: #c4314b; --pt: 12%;
+  --band1: #0a3b6e; --band2: #0f6cbd;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.06);
+  --shadow-2: 0 2px 4px rgba(0,0,0,.06), 0 8px 20px rgba(0,0,0,.08);
+  --font: 'Segoe UI Variable Text','Segoe UI',Aptos,Calibri,sans-serif;
+  --font-d: 'Segoe UI Variable Display','Segoe UI Variable Text','Segoe UI',Aptos,sans-serif;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1b1a19; --surface: #252423; --surface2: #2d2c2b; --line: #3b3a39; --line-strong: #605e5c;
+  --text: #f3f2f1; --muted: #c8c6c4; --soft: #979593;
+  --brand: #4f9fe8; --brand-h: #7ab8f0; --brand-tint: #14304f; --brand-line: #24507f;
+  --warn: #f2c661; --warn-tint: #3a2d0c; --warn-line: #5b4513;
+  --hero1: #12243a; --hero2: #1f1a2e; --hero3: #1b1a19;
+  --p-cspm: #5aa9ec; --p-dev: #b49bf0; --p-ai: #3fcfae; --p-cwpp: #f1707b; --pt: 20%;
+  --band1: #0b2c52; --band2: #1668b5;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 2px 4px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+svg { display: block; flex: none; }
+h1, h2, h3, p, ul { margin: 0; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+/* Kopfzeile */
+.top { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.brand:hover { text-decoration: none; }
+.brand .ms { font-size: 17px; font-weight: 600; letter-spacing: -.1px; color: #737373; }
+html[data-theme="dark"] .brand .ms { color: #c8c6c4; }
+.brand .vsep { width: 1px; height: 22px; background: var(--line-strong); margin: 0 4px; }
+.brand .prod { font-size: 17px; font-weight: 600; color: var(--text); }
+.nav { display: flex; gap: 4px; margin-left: 20px; height: 100%; }
+.nav a { display: flex; align-items: center; padding: 0 14px; color: var(--muted); font-weight: 600; font-size: 14px; border-bottom: 2px solid transparent; margin-top: 2px; }
+.nav a:hover { color: var(--text); text-decoration: none; }
+.nav a.on { color: var(--text); border-bottom-color: var(--brand); }
+.top .right { margin-left: auto; display: flex; gap: 8px; }
+.iconbtn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 6px; color: var(--muted); }
+.iconbtn:hover { background: var(--surface2); color: var(--text); }
+
+/* Schaltflächen */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 6px; font-weight: 600; font-size: 14px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); transition: background .15s, border-color .15s; }
+.btn:hover { background: var(--surface2); text-decoration: none; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-h); border-color: var(--brand-h); }
+.btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
+
+/* Hero */
+.hero { background: linear-gradient(120deg, var(--hero1) 0%, var(--hero2) 55%, var(--hero3) 100%); border-bottom: 1px solid var(--line); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-top: 52px; padding-bottom: 52px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+.hero h1 { font-family: var(--font-d); font-size: 44px; line-height: 1.12; font-weight: 600; letter-spacing: -.02em; margin: 10px 0 14px; }
+.hero .lead { font-size: 18px; line-height: 1.5; color: var(--muted); max-width: 560px; }
+.hero .cta { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: s; }
+.steps li { display: flex; gap: 14px; align-items: center; background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; counter-increment: s; backdrop-filter: blur(6px); }
+.steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 600; font-size: 14px; display: grid; place-items: center; flex: none; }
+.steps b { display: block; font-size: 15px; }
+.steps span { color: var(--muted); font-size: 13.5px; }
+
+/* Seiten */
+main { padding-bottom: 72px; }
+.view { animation: fade .22s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.section { padding-top: 40px; }
+.sec-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.sec-h h2 { font-family: var(--font-d); font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+.sec-h p { color: var(--muted); margin-top: 4px; }
+
+/* Filter */
+.filter { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow-1); }
+.frow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.frow + .frow { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.flabel { font-size: 13px; font-weight: 600; color: var(--muted); min-width: 92px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 12px; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--surface); font-weight: 600; font-size: 14px; transition: background .15s, border-color .15s, color .15s; }
+.chip:hover { border-color: var(--brand); background: var(--brand-tint); }
+.chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.seg { display: inline-flex; background: var(--surface2); border-radius: 8px; padding: 3px; gap: 2px; }
+.seg button { height: 30px; padding: 0 14px; border-radius: 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+.seg[data-off="true"] { opacity: .5; pointer-events: none; }
+.fresult { margin-left: auto; display: flex; align-items: baseline; gap: 14px; color: var(--muted); font-size: 14px; }
+.fresult .n { font-family: var(--font-d); font-size: 28px; font-weight: 600; color: var(--text); letter-spacing: -.02em; }
+.linkbtn { color: var(--brand); font-weight: 600; font-size: 14px; }
+.linkbtn:hover { text-decoration: underline; }
+.linkbtn[hidden] { display: none; }
+.fnote { color: var(--muted); font-size: 13px; }
+
+/* Plattform-Karte */
+.tabs { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 28px 0 16px; flex-wrap: wrap; }
+.platform { display: flex; align-items: center; gap: 20px; background: linear-gradient(100deg, var(--band1), var(--band2)); color: #fff; border-radius: 12px; padding: 22px 26px; box-shadow: var(--shadow-2); }
+.platform:hover { text-decoration: none; }
+.platform .pi { width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,.16); display: grid; place-items: center; }
+.platform h3 { font-family: var(--font-d); font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.platform p { color: rgba(255,255,255,.82); font-size: 14.5px; margin-top: 2px; max-width: 680px; }
+.platform .go { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 6px; background: #fff; color: #0a3b6e; font-weight: 600; font-size: 14px; white-space: nowrap; transition: transform .15s; }
+.platform:hover .go { transform: translateX(3px); }
+.map { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.group { background: var(--surface2); border-radius: 12px; padding: 18px; grid-column: span 4; display: flex; flex-direction: column; }
+.group.wide { grid-column: span 12; }
+.ghead { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.ghead .gn { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+.ghead h3 { font-size: 16px; font-weight: 600; }
+.ghead p { color: var(--muted); font-size: 13.5px; flex-basis: 100%; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; flex: 1; }
+.group:not(.wide) .tiles { grid-template-columns: 1fr; }
+.tile { position: relative; display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; color: var(--text); box-shadow: var(--shadow-1); transition: transform .15s, box-shadow .15s, border-color .15s, opacity .2s; }
+.tile:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--brand); }
+.tile .top-r { display: flex; align-items: center; justify-content: space-between; }
+.ib { width: 38px; height: 38px; border-radius: 9px; background: var(--brand-tint); color: var(--brand); display: grid; place-items: center; }
+.tile .arrow { color: var(--soft); transition: transform .15s, color .15s; }
+.tile:hover .arrow { color: var(--brand); transform: translateX(2px); }
+.tile .nm small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.2; }
+.tile .nm b { display: block; font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+.tile .ds { color: var(--muted); font-size: 13.5px; line-height: 1.45; flex: 1; min-height: 40px; }
+.eps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ep { display: flex; align-items: center; justify-content: center; gap: 5px; height: 26px; border-radius: 13px; font-size: 11.5px; font-weight: 600; letter-spacing: .01em; border: 1px solid transparent; white-space: nowrap; }
+.ep::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.ep.f { background: var(--brand-tint); color: var(--brand); border-color: var(--brand-line); }
+.ep.f::before { background: var(--brand); }
+.ep.p { background: var(--warn-tint); color: var(--warn); border-color: var(--warn-line); }
+.ep.p::before { background: linear-gradient(90deg, var(--warn) 50%, transparent 50%); box-shadow: inset 0 0 0 1px var(--warn); }
+.ep.n { color: var(--soft); border-color: var(--line); background: transparent; font-weight: 500; }
+.ep.n::before { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ep.sel { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--brand); }
+.ep.n.sel { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--soft); }
+.agn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 26px; border-radius: 13px; background: var(--surface2); color: var(--muted); font-size: 11.5px; font-weight: 600; border: 1px solid var(--line); }
+.tile.off { opacity: .4; }
+.tile.off:hover { opacity: .85; }
+
+.legend { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-top: 18px; color: var(--muted); font-size: 13px; }
+.legend .ep { height: 22px; padding: 0 10px; font-size: 11.5px; }
+
+/* Matrix */
+.tablewrap { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: auto; box-shadow: var(--shadow-1); }
+table { border-collapse: collapse; width: 100%; min-width: 820px; }
+th { text-align: left; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; }
+th.c, td.c { text-align: center; }
+th .eh { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-size: 13.5px; }
+td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr.gr td { background: var(--surface2); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 16px; }
+tr.row { cursor: pointer; transition: background .12s, opacity .2s; }
+tr.row:hover { background: var(--brand-tint); }
+tr.row.off { opacity: .4; }
+tr.row:last-child td { border-bottom: 0; }
+.rn { display: flex; align-items: center; gap: 12px; }
+.rn .ib { width: 32px; height: 32px; border-radius: 8px; }
+.rn b { display: block; font-weight: 600; line-height: 1.25; }
+.rn span { color: var(--muted); font-size: 13px; }
+td.col-sel, th.col-sel { background: color-mix(in srgb, var(--brand) 7%, var(--surface)); }
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.st.f { color: var(--brand); } .st.p { color: var(--warn); } .st.n { color: var(--soft); font-weight: 500; }
+.st .ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.st.f .ic { background: var(--brand-tint); } .st.p .ic { background: var(--warn-tint); } .st.n .ic { background: transparent; }
+.agncell { background: var(--surface2); color: var(--muted); font-size: 13px; font-weight: 600; text-align: center; border-radius: 6px; padding: 5px 10px; display: block; }
+
+/* Detailseiten */
+.crumbs { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); padding-top: 26px; flex-wrap: wrap; }
+.crumbs a { color: var(--muted); } .crumbs a:hover { color: var(--brand); }
+.crumbs span:last-child { color: var(--text); font-weight: 600; }
+.dhead { display: flex; align-items: center; gap: 22px; padding: 22px 0 6px; flex-wrap: wrap; }
+.dhead .big { width: 64px; height: 64px; border-radius: 14px; background: var(--brand); color: #fff; display: grid; place-items: center; box-shadow: var(--shadow-2); }
+.dhead small { display: block; color: var(--muted); font-size: 14px; }
+.dhead h1 { font-family: var(--font-d); font-size: 36px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.dhead .sub { color: var(--muted); font-size: 16px; margin-top: 4px; }
+.dhead .nv { margin-left: auto; display: flex; gap: 8px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; margin-top: 24px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; box-shadow: var(--shadow-1); }
+.panel + .panel { margin-top: 16px; }
+.panel h2 { font-size: 18px; font-weight: 600; margin-bottom: 12px; letter-spacing: -.005em; }
+.panel p { color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+.checks { list-style: none; padding: 0; display: grid; gap: 12px; }
+.checks li { display: flex; gap: 12px; align-items: flex-start; color: var(--text); line-height: 1.55; }
+.checks .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-tint); color: var(--brand); display: grid; place-items: center; margin-top: 1px; flex: none; }
+.envrows { display: grid; }
+.envrow { display: grid; grid-template-columns: 170px 150px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.envrow:first-child { padding-top: 0; } .envrow:last-child { border-bottom: 0; padding-bottom: 0; }
+.envrow .en { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.envrow .ex { color: var(--muted); font-size: 14px; }
+.note { display: flex; gap: 12px; margin-top: 18px; padding: 14px 16px; background: var(--brand-tint); border: 1px solid var(--brand-line); border-radius: 8px; color: var(--text); font-size: 14.5px; line-height: 1.55; }
+.note svg { color: var(--brand); margin-top: 2px; }
+.note.warn { background: var(--warn-tint); border-color: var(--warn-line); } .note.warn svg { color: var(--warn); }
+.parts { margin-top: 20px; border: 1px solid var(--line); border-radius: 8px; overflow: auto; }
+.parts table { min-width: 560px; }
+.parts th { position: static; background: var(--surface2); }
+.parts td { padding: 10px 16px; }
+.parts tr:last-child td { border-bottom: 0; }
+.side .panel { padding: 20px; }
+.side h2 { font-size: 15px; }
+.links { display: grid; margin: 0 -8px; }
+.links a { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 6px; color: var(--text); font-size: 14.5px; line-height: 1.35; }
+.links a:hover { background: var(--surface2); text-decoration: none; }
+.links a .l { color: var(--brand); } .links a .r { margin-left: auto; color: var(--soft); }
+.links small { display: block; color: var(--muted); font-size: 12.5px; }
+.links a.price { background: var(--brand-tint); }
+.hint { margin-top: 12px; padding: 12px 14px; background: var(--surface2); border-radius: 8px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+.pg { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; color: var(--text); transition: border-color .15s, box-shadow .15s; }
+.pg:hover { border-color: var(--brand); box-shadow: var(--shadow-2); text-decoration: none; }
+.pg small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.pg b { display: block; font-size: 17px; font-weight: 600; margin-top: 4px; }
+.pg.r { text-align: right; } .pg.r small { justify-content: flex-end; }
+.pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pcard { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: var(--surface); }
+.pcard .ph { display: flex; align-items: center; gap: 12px; }
+.pcard .ph b { font-size: 16px; font-weight: 600; }
+.pcard p { margin: 10px 0 12px; font-size: 14.5px; }
+.pcard .mini { display: flex; gap: 6px; flex-wrap: wrap; }
+.mini a { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--surface2); color: var(--text); font-size: 12.5px; font-weight: 600; }
+.mini a:hover { background: var(--brand-tint); color: var(--brand); text-decoration: none; }
+.envtiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.etile { text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+.etile:hover { border-color: var(--brand); box-shadow: var(--shadow-2); }
+.etile .en { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; color: var(--muted); }
+.etile b { display: block; font-family: var(--font-d); font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin-top: 8px; }
+.etile span.u { color: var(--muted); font-size: 13px; }
+
+footer { border-top: 1px solid var(--line); background: var(--surface); }
+footer .wrap { padding-top: 22px; padding-bottom: 28px; color: var(--muted); font-size: 12.5px; line-height: 1.6; max-width: 1240px; }
+
+.seg.lang { align-self: center; }
+.seg.lang button { height: 28px; padding: 0 10px; font-size: 13px; letter-spacing: .02em; }
+.top .right { align-items: center; }
+
+
+/* Saeulen-Farben */
+[data-p="cspm"] { --pc: var(--p-cspm); } [data-p="dev"] { --pc: var(--p-dev); }
+[data-p="ai"] { --pc: var(--p-ai); } [data-p="cwpp"] { --pc: var(--p-cwpp); }
+[data-p] .ib { background: color-mix(in srgb, var(--pc) var(--pt), var(--surface)); color: var(--pc); }
+.pdot { width: 9px; height: 9px; border-radius: 50%; background: var(--pc); flex: none; display: inline-block; }
+.pchip { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 12px; border-radius: 13px; background: color-mix(in srgb, var(--pc) var(--pt), var(--surface)); font-size: 13px; font-weight: 600; color: var(--text); margin-top: 8px; }
+.ghead { align-items: center; }
+.ghead .ib { width: 32px; height: 32px; border-radius: 8px; }
+.ghead h3 { flex: 1; }
+tr.gr td .gl { display: inline-flex; align-items: center; gap: 10px; }
+.dhead[data-p] .big { background: var(--pc); }
+html[data-theme="dark"] .dhead[data-p] .big { color: #1b1a19; }
+
+/* Diagramm */
+.dg { position: relative; margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-1); overflow: hidden; min-height: 700px; }
+.dg-lines { position: absolute; inset: 0; pointer-events: none; }
+.dg-lines line { stroke: color-mix(in srgb, var(--pc) 50%, var(--line-strong)); stroke-width: 1.25; transition: stroke .15s, opacity .2s; }
+.dg-lines line.off { opacity: .35; }
+.dg-lines line.hl { stroke: var(--pc); stroke-width: 2; opacity: 1; }
+.dg-hub { position: absolute; left: 50%; top: 50%; width: 288px; margin: -92px 0 0 -144px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 20px 18px; border-radius: 14px; color: #fff; background: linear-gradient(150deg, var(--band1), var(--band2)); box-shadow: var(--shadow-2); }
+.dg-hub:hover { text-decoration: none; }
+.dg-hub .pi { width: 46px; height: 46px; border-radius: 11px; background: rgba(255,255,255,.16); display: grid; place-items: center; margin-bottom: 8px; }
+.dg-hub small { font-size: 13px; color: rgba(255,255,255,.8); line-height: 1.1; }
+.dg-hub b { font-family: var(--font-d); font-size: 22px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.dg-hub em { font-style: normal; font-size: 12px; letter-spacing: .1em; color: rgba(255,255,255,.75); margin-top: 4px; }
+.dg-hub .go { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; height: 30px; padding: 0 14px; border-radius: 6px; background: #fff; color: #0a3b6e; font-weight: 600; font-size: 13px; transition: transform .15s; }
+.dg-hub:hover .go { transform: translateX(2px); }
+.dn { position: absolute; width: 196px; height: 84px; display: flex; flex-direction: column; justify-content: center; gap: 9px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--text); box-shadow: var(--shadow-1); transition: box-shadow .15s, border-color .15s, opacity .2s; }
+.dn:hover { text-decoration: none; border-color: var(--pc); box-shadow: var(--shadow-2); z-index: 3; }
+.dn.off { opacity: .4; } .dn.off:hover { opacity: .9; }
+.dnh { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dn .ib { width: 32px; height: 32px; border-radius: 8px; }
+.dn .nm { min-width: 0; }
+.dn .nm small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.15; }
+.dn .nm b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.2; letter-spacing: -.005em; }
+.dn .pdot { position: absolute; top: 10px; right: 10px; }
+.dg.pf .dn:not(.pfm), .dg.pf .dg-lines line:not(.pfm) { opacity: .25; }
+.mps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.mp { display: flex; align-items: center; justify-content: center; height: 19px; border-radius: 10px; font-size: 10.5px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+.mp.f { background: var(--brand-tint); color: var(--brand); border-color: var(--brand-line); }
+.mp.p { background: var(--warn-tint); color: var(--warn); border-color: var(--warn-line); }
+.mp.n { color: var(--soft); border-color: var(--line); font-weight: 500; }
+.mp.sel { box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--brand); }
+.mp.n.sel { box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--soft); }
+.agn.sm { height: 19px; font-size: 10.5px; gap: 5px; white-space: nowrap; }
+.dg-legend .pl { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.dg-legend .pk { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 14px; background: var(--surface2); color: var(--text); font-size: 13px; font-weight: 600; }
+.dg-legend .pk:hover { background: color-mix(in srgb, var(--pc) var(--pt), var(--surface)); }
+
+@media (max-width: 1180px) { .group { grid-column: span 12; } }
+@media (max-width: 1100px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; padding-bottom: 40px; }
+  .layout { grid-template-columns: 1fr; }
+  .envtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .wrap { padding: 0 18px; }
+  .hero h1 { font-size: 34px; }
+  .nav { display: none; }
+  .platform { flex-wrap: wrap; } .platform .go { margin-left: 0; }
+  .fresult { margin-left: 0; width: 100%; }
+  .pillars, .pager { grid-template-columns: 1fr; }
+  .envrow { grid-template-columns: 1fr; gap: 6px; }
+  .dhead .nv { margin-left: 0; }
+  .dhead h1 { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" id="brand" href="#/" aria-label="Zur Übersicht">
+      <svg width="23" height="23" viewBox="0 0 23 23" aria-hidden="true"><path fill="#f25022" d="M0 0h11v11H0z"/><path fill="#7fba00" d="M12 0h11v11H12z"/><path fill="#00a4ef" d="M0 12h11v11H0z"/><path fill="#ffb900" d="M12 12h11v11H12z"/></svg>
+      <span class="ms">Microsoft</span><span class="vsep"></span><span class="prod">Defender for Cloud</span>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation"><a href="#/" id="n-home">Überblick</a><a href="#/platform" id="n-plat">Plattform</a></nav>
+    <div class="right"><div class="seg lang" id="lang" role="group"><button type="button" data-l="de">DE</button><button type="button" data-l="en">EN</button></div><button class="iconbtn" id="theme" title="Hell/Dunkel umschalten" aria-label="Design umschalten"></button></div>
+  </div>
+</header>
+<main id="app"></main>
+<footer>
+  <div class="wrap" id="foot"></div>
+</footer>
+
+<script>
+const I = {
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  look: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11l2 2 3-4"/>',
+  code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+  vm: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/>',
+  cont: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/>',
+  db: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  store: '<path d="M3 8h18v12H3z"/><path d="M3 8l2.5-4h13L21 8"/><path d="M9.5 13h5"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  api: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0V8zM12 18v3"/>',
+  ai: '<path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8L11 4z"/><path d="M19 3v4M17 5h4"/>',
+  arm: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/>',
+  cloud: '<path d="M7 19a4.5 4.5 0 010-9 6.5 6.5 0 0112.4 1.8A3.7 3.7 0 0118.5 19H7z"/>',
+  hybrid: '<rect x="3" y="12" width="8" height="8" rx="1.5"/><path d="M14 8a4 4 0 014-4 4 4 0 013 6.5H15"/><path d="M11 16h4"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  half: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 010 15z" fill="currentColor"/>',
+  dash: '<path d="M7 12h10"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>',
+  doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="8" cy="9" r="1"/>',
+  chevr: '<path d="M9 5l7 7-7 7"/>', chevl: '<path d="M15 5l-7 7 7 7"/>', arr: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  moon: '<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+  portal: '<rect x="3" y="4" width="18" height="14" rx="1.5"/><path d="M3 9h18M8 21h8"/>',
+  siem: '<path d="M4 18V9M10 18V5M16 18v-7M22 18H2"/>',
+  hub: '<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="4" r="1.6"/><circle cx="19" cy="16" r="1.6"/><circle cx="5" cy="16" r="1.6"/><path d="M12 9.5V5.6M14.2 13.3l3.4 2M9.8 13.3l-3.4 2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"/>',
+};
+const ico = (n, s = 20, w = 1.7) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+const ENVS = [
+  { id: "az", name: "Azure", short: "Azure", ico: "cloud" },
+  { id: "aws", name: "AWS", short: "AWS", ico: "cloud" },
+  { id: "gcp", name: "Google Cloud", short: "GCP", ico: "cloud" },
+  { id: "hyb", name: "Hybrid / On-Prem", short: "Hybrid", ico: "hybrid" },
+];
+const PILLARS_DE = [
+  { id: "cspm", n: "Säule 1", name: "Sicherheitslage", full: "Sicherheitslage (CSPM)", ico: "look", sub: "Risiken und Fehlkonfigurationen finden, bevor sie ausgenutzt werden." },
+  { id: "dev", n: "Säule 2", name: "Code & Pipelines", full: "DevSecOps", ico: "code", sub: "Sicherheit schon im Code und in Pipelines, vor dem Release." },
+  { id: "ai", n: "Säule 3", name: "KI-Sicherheit", full: "KI-Sicherheit", ico: "ai", sub: "Generative KI-Anwendungen erkennen, absichern und schützen." },
+  { id: "cwpp", n: "Säule 4", name: "Workloads im Betrieb schützen", full: "Workload-Schutz (CWPP)", ico: "shield", sub: "Server, Container, Daten, Web-Apps und mehr im laufenden Betrieb vor Angriffen schützen." },
+];
+// env: 2 = unterstützt, 1 = teilweise, 0 = nicht unterstützt; agn = umgebungsunabhängig
+const SERVICES_DE = [
+  { id: "cspm", pre: "Defender", short: "CSPM", name: "Defender CSPM", sub: "Cloud Security Posture Management", pillar: "cspm", ico: "look",
+    tip: "Findet Fehlkonfigurationen und zeigt mögliche Angriffswege.",
+    protects: "Die Konfiguration und Sicherheitslage Ihrer gesamten Umgebung in Azure, AWS, Google Cloud und lokal.",
+    how: ["Kostenlos (Foundational CSPM): Sicherheitsbewertung (Secure Score), Empfehlungen und zentrale Richtlinien auf Basis des Microsoft Cloud Security Benchmark",
+          "Defender CSPM (kostenpflichtig): Angriffspfad-Analyse, Cloud Security Explorer, Governance, Compliance-Prüfung und Risikopriorisierung",
+          "Agentenlose Schwachstellenprüfung, Datensicherheitsstatus (DSPM) und KI-Sicherheitsstatus (KI-SPM)"],
+    env: { az: 2, aws: 2, gcp: 2, hyb: 1 },
+    envNotes: { az: "Direkt nutzbar", aws: "AWS-Konto per Connector verbinden", gcp: "Google-Cloud-Projekt per Connector verbinden", hyb: "Nur die kostenlosen Grundfunktionen (Bestand, Sicherheitsbewertung, Empfehlungen) – die erweiterten Defender-CSPM-Funktionen gelten für die Clouds" },
+    envNote: "Laut Multicloud-Matrix sind Bestandsübersicht, Secure Score, Empfehlungen und Workflow-Automatisierung auch für lokale Ressourcen verfügbar; die kostenpflichtigen Funktionen (z. B. Angriffspfade, Governance) für Azure, AWS und Google Cloud.",
+    docs: [["Übersicht & Planunterschiede", "concept-cloud-security-posture-management"], ["Angriffspfad-Analyse", "concept-attack-path"], ["Datensicherheitsstatus", "concept-data-security-posture"], ["Sicherheitsbewertung (Secure Score)", "secure-score-security-controls"], ["AWS verbinden", "quickstart-onboard-aws"], ["Google Cloud verbinden", "quickstart-onboard-gcp"], ["Defender CSPM aktivieren", "tutorial-enable-cspm-plan"]],
+    price: "Foundational CSPM ist kostenlos, Defender CSPM ist ein kostenpflichtiger Plan, abgerechnet nach den geschützten Ressourcen." },
+  { id: "devops", pre: "Defender for", short: "DevOps", name: "Defender for DevOps", sub: "Code- und Pipeline-Sicherheit", pillar: "dev", ico: "branch", agn: true,
+    tip: "Prüft Code, Pipelines und Infrastruktur-Vorlagen auf Risiken.",
+    protects: "Code, Pipelines und Infrastruktur-Vorlagen in Azure DevOps, GitHub und GitLab.",
+    how: ["Ergebnisse aus Code-, Geheimnis- und Abhängigkeits-Scans an einem zentralen Ort",
+          "Vorlagen für Infrastruktur als Code (IaC) und Container-Images absichern, bevor Fehlkonfigurationen live gehen",
+          "Behebung kritischer Probleme per Pull-Request-Anmerkung priorisieren (Code-to-Cloud-Kontext)"],
+    envNote: "Umgebungsunabhängig: DevOps-Sicherheit schützt Code-Plattformen (Azure DevOps, GitHub, GitLab) und ist nicht an eine bestimmte Cloud gebunden. Erweiterte Funktionen erfordern Defender CSPM.",
+    docs: [["Übersicht", "defender-for-devops-introduction"], ["DevOps-Sicherheitslage", "concept-devops-posture-management-overview"], ["GitHub verbinden", "quickstart-onboard-github"], ["Azure DevOps verbinden", "quickstart-onboard-devops"], ["GitLab verbinden", "quickstart-onboard-gitlab"]],
+    price: "Erweiterte DevOps-Funktionen (u. a. Pull-Request-Anmerkungen, Code-to-Cloud-Mapping) erfordern den kostenpflichtigen Defender-CSPM-Plan; der kostenlose Plan enthält grundlegende Azure-DevOps-Empfehlungen." },
+  { id: "aiservices", pre: "Defender for", short: "AI Services", name: "Defender for AI Services", sub: "KI-Bedrohungsschutz", pillar: "ai", ico: "ai",
+    tip: "Schützt generative KI-Anwendungen in Echtzeit.",
+    protects: "Generative KI-Anwendungen und -Agents, die Azure-OpenAI- und Azure-KI-Modelle nutzen.",
+    how: ["Identifiziert Bedrohungen wie Datenlecks, Jailbreaks und Diebstahl von Anmeldeinformationen in Echtzeit", "Arbeitet mit Azure KI Inhaltssicherheit (Prompt Shields) und Microsoft Threat Intelligence zusammen", "Warnungen laufen im Defender-XDR-Portal zusammen; KI-SPM (in Defender CSPM) inventarisiert KI-Workloads"],
+    env: { az: 2, aws: 0, gcp: 0, hyb: 0 }, envNote: "Derzeit für Azure-KI-Dienste; es werden nur Texttoken gescannt. Der KI-Sicherheitsstatus (KI-SPM) in Defender CSPM deckt zusätzlich AWS ab.",
+    docs: [["KI-Bedrohungsschutz", "ai-threat-protection"], ["Bedrohungsschutz aktivieren", "ai-onboarding"], ["KI-Workloads erkennen (KI-SPM)", "identify-ai-workload-model"]],
+    price: "Kostenlose Testphase von 30 Tagen, begrenzt auf 75 Milliarden gescannte Token (laut Preisseite)." },
+  { id: "servers", pre: "Defender for", short: "Servers", name: "Defender for Servers", sub: "Schutz für Windows- und Linux-Server", pillar: "cwpp", ico: "vm",
+    tip: "Bedrohungserkennung für Server in Cloud und lokal.",
+    protects: "Windows- und Linux-Server (virtuelle und physische Computer) in Azure, AWS, Google Cloud und lokal.",
+    how: ["Bedrohungserkennung und erweiterte Abwehrmechanismen für Server",
+          "Integration von Defender for Endpoint (EDR), Schwachstellen-Scan und Malware-Scan",
+          "Zwei Pläne (Plan 1 und Plan 2) mit unterschiedlichem Funktionsumfang"],
+    env: { az: 2, aws: 2, gcp: 2, hyb: 2 },
+    envNotes: { az: "Direkt nutzbar", aws: "Onboarding über Azure Arc", gcp: "Onboarding über Azure Arc", hyb: "Onboarding über Azure Arc" },
+    envNote: "Server außerhalb von Azure werden über Azure Arc angebunden.",
+    docs: [["Übersicht & Pläne", "defender-for-servers-overview"], ["Bereitstellung planen", "plan-defender-for-servers"], ["Unterstützungsmatrix", "support-matrix-defender-for-servers"], ["Plan aktivieren", "tutorial-enable-servers-plan"]],
+    price: "Zwei Pläne (Plan 1 und Plan 2); die Unterschiede stehen in der Übersicht." },
+  { id: "containers", pre: "Defender for", short: "Containers", name: "Defender for Containers", sub: "Schutz für Container und Kubernetes", pillar: "cwpp", ico: "cont",
+    tip: "Härtung, Schwachstellenprüfung und Laufzeitschutz.",
+    protects: "Kubernetes-Cluster, Knoten und Container-Images in Azure (AKS), AWS (EKS), Google Cloud (GKE) und Arc-fähigen Umgebungen.",
+    how: ["Umgebungshärtung der Kubernetes-Umgebung", "Schwachstellenbewertung für Container-Images", "Laufzeitschutz für Kubernetes-Knoten und -Cluster"],
+    env: { az: 2, aws: 2, gcp: 2, hyb: 2 },
+    envNotes: { az: "Azure Kubernetes Service (AKS)", aws: "Amazon EKS", gcp: "Google Kubernetes Engine (GKE)", hyb: "Lokale Kubernetes-Cluster über Azure Arc" },
+    envNote: "Lokale Kubernetes-Cluster werden über Azure Arc angebunden.",
+    docs: [["Übersicht", "defender-for-containers-introduction"], ["Architektur", "defender-for-containers-architecture"], ["Unterstützungsmatrix", "support-matrix-defender-for-containers"], ["Azure aktivieren", "tutorial-enable-containers-azure"], ["Lokal / IaaS (Azure Arc) aktivieren", "defender-for-containers-arc-enable-portal"]],
+    price: "Abrechnung nach virtuellen Kernen (vCores) der Kubernetes-Workerknoten; Schwachstellenscans in der Registry sind in bestimmtem Umfang enthalten (laut Preisseite)." },
+  { id: "databases", pre: "Defender for", short: "Databases", name: "Defender for Databases", sub: "Schutz für Datenbanken", pillar: "cwpp", ico: "db",
+    tip: "SQL, Open-Source-Datenbanken und Cosmos DB.",
+    protects: "Azure SQL und SQL Server (auf VMs und Computern), Open-Source-relationale Datenbanken (PostgreSQL, MySQL, MariaDB) und Azure Cosmos DB.",
+    how: ["Angriffserkennung und Bedrohungsreaktion für den gesamten Datenbankbestand",
+          "Eigener Plan je Datenbanktyp – die Abdeckung unterscheidet sich je nach Umgebung (siehe Tabelle)",
+          "Warnungen mit Details zur Aktivität, MITRE-ATT&CK-Taktik und Handlungsempfehlungen"],
+    env: { az: 2, aws: 1, gcp: 1, hyb: 1 },
+    envNotes: { az: "Alle vier Datenbanktypen", aws: "SQL Server auf Computern und Open-Source-Datenbanken (Amazon RDS)", gcp: "SQL Server auf Computern", hyb: "SQL Server auf Computern, über Azure Arc" },
+    envNote: "Je Datenbanktyp unterschiedlich – die Tabelle zeigt, was wo geschützt wird.",
+    parts: [["Azure SQL-Datenbanken", 2, 0, 0, 0], ["SQL Server auf Computern", 2, 2, 2, 2], ["Open-Source-relationale Datenbanken", 2, 2, 0, 0], ["Azure Cosmos DB", 2, 0, 0, 0]],
+    docs: [["SQL Server auf Computern", "defender-for-sql-servers-introduction"], ["Azure SQL", "defender-for-sql-introduction"], ["Open-Source-relationale Datenbanken", "defender-for-databases-introduction"], ["Azure Cosmos DB", "concept-defender-for-cosmos"], ["Multicloud-Unterstützungsmatrix", "multicloud-support-matrix"], ["Plan aktivieren", "tutorial-enable-databases-plan"]],
+    price: "Preise je Datenbanktyp getrennt; Cosmos DB wird nach Durchsatz (RU) abgerechnet (laut Preisseite)." },
+  { id: "storage", pre: "Defender for", short: "Storage", name: "Defender for Storage", sub: "Schutz für Speicher und Dateien", pillar: "cwpp", ico: "store",
+    tip: "Malware-Scan und Bedrohungserkennung für Azure Storage.",
+    protects: "Azure Blob Storage, Azure Files und Azure Data Lake Storage Gen2.",
+    how: ["Malware-Überprüfung hochgeladener Dateien", "Erkennt speicherspezifische Bedrohungen und Missbrauch von SAS-Tokens", "Erkennt Lecks vertraulicher Daten"],
+    env: { az: 2, aws: 0, gcp: 0, hyb: 0 },
+    envNotes: { aws: "Für S3-Buckets: Datensicherheitsstatus über Defender CSPM", gcp: "Für Cloud-Storage-Buckets: Datensicherheitsstatus über Defender CSPM", hyb: "Nach Microsoft Learn keine Anbindung lokaler Speicher vorgesehen" },
+    envNote: "Laut Microsoft Learn (Multicloud-Matrix) schützt der Plan ausschließlich Azure-Speicherkonten. Daten in Amazon S3 oder Google Cloud Storage lassen sich über die Datensicherheits-Funktionen (DSPM) von Defender CSPM abdecken – das ist aber ein anderer Plan.",
+    docs: [["Übersicht", "defender-for-storage-introduction"], ["Malware-Überprüfung", "defender-for-storage-malware-scan"], ["Bedrohungen für vertrauliche Daten", "defender-for-storage-data-sensitivity"], ["Datensicherheitsstatus (DSPM)", "concept-data-security-posture"], ["Plan aktivieren", "tutorial-enable-storage-plan"]],
+    price: "Abrechnung pro Speicherkonto und nach Transaktionen; die Malware-Überprüfung wird nach gescannten Gigabyte abgerechnet (laut Preisseite)." },
+  { id: "appservice", pre: "Defender for", short: "App Service", name: "Defender for App Service", sub: "Schutz für Web-Apps", pillar: "cwpp", ico: "web",
+    tip: "Erkennt Angriffe auf Web-Anwendungen.",
+    protects: "Web-Apps und APIs, die über Azure App Service laufen.",
+    how: ["Identifiziert Angriffe auf Anwendungen, die in App Service ausgeführt werden", "Warnt in Defender for Cloud, damit Sie reagieren können"],
+    env: { az: 2, aws: 0, gcp: 0, hyb: 0 }, envNote: "Nur für Azure App Service.",
+    docs: [["Übersicht", "defender-for-app-service-introduction"], ["Plan aktivieren", "tutorial-enable-app-service-plan"]], price: null },
+  { id: "apis", pre: "Defender for", short: "APIs", name: "Defender for APIs", sub: "Schutz für Schnittstellen", pillar: "cwpp", ico: "api",
+    tip: "Einblick und Bedrohungserkennung für APIs.",
+    protects: "Geschäftskritische APIs, die in Azure API Management veröffentlicht werden.",
+    how: ["Einblick in geschäftskritische APIs (Bestand, nicht authentifizierte und ungenutzte APIs)", "Verbessert den API-Sicherheitsstatus und die Priorisierung von Sicherheitspatches", "Erkennt aktive Bedrohungen in Echtzeit, u. a. OWASP-Top-10-Angriffe"],
+    env: { az: 2, aws: 0, gcp: 0, hyb: 0 }, envNote: "Derzeit für in Azure API Management veröffentlichte APIs.",
+    docs: [["Übersicht", "defender-for-apis-introduction"], ["Bereitstellen", "defender-for-apis-deploy"]],
+    price: "Pläne in fünf Stufen mit Aufruflimit auf Abonnementebene; Überschreitungen werden zusätzlich abgerechnet (laut Preisseite)." },
+  { id: "keyvault", pre: "Defender for", short: "Key Vault", name: "Defender for Key Vault", sub: "Schutz für Schlüsseltresore", pillar: "cwpp", ico: "key",
+    tip: "Erkennt verdächtige Zugriffe auf Schlüssel und Geheimnisse.",
+    protects: "Azure-Key-Vault-Konten mit Ihren Schlüsseln, Geheimnissen und Zertifikaten.",
+    how: ["Erkennt ungewöhnliche und potenziell schädliche Zugriffsversuche", "Erkennt Versuche, Key-Vault-Konten auszunutzen"],
+    env: { az: 2, aws: 0, gcp: 0, hyb: 0 }, envNote: "Nur für Azure Key Vault.",
+    docs: [["Übersicht", "defender-for-key-vault-introduction"], ["Plan aktivieren", "tutorial-enable-key-vault-plan"]], price: null },
+  { id: "arm", pre: "Defender for", short: "Resource Manager", name: "Defender for Resource Manager", sub: "Schutz der Azure-Verwaltung", pillar: "cwpp", ico: "arm",
+    tip: "Überwacht Verwaltungsvorgänge in Azure.",
+    protects: "Verwaltungsvorgänge in Azure (Azure Resource Manager) – also wer in Ihrer Cloud Änderungen vornimmt.",
+    how: ["Überwacht Ressourcenverwaltungsvorgänge automatisch", "Erkennt ungewöhnliche und potenziell schädliche Aktivitäten"],
+    env: { az: 2, aws: 0, gcp: 0, hyb: 0 }, envNote: "Nur für Azure Resource Manager.",
+    docs: [["Übersicht", "defender-for-resource-manager-introduction"], ["Plan aktivieren", "tutorial-enable-resource-manager-plan"]], price: null },
+];
+const SRC_DE = [
+  ["Defender for Cloud – Übersicht", "Plattform, CNAPP-Säulen und alle Pläne", "defender-for-cloud-introduction"],
+  ["Multicloud-Unterstützungsmatrix", "Welcher Plan läuft wo (Azure, AWS, GCP)", "multicloud-support-matrix"],
+  ["Unterstützungsmatrix Cloud-Umgebungen", "Details zu Regionen und Clouds", "support-matrix-defender-for-cloud"],
+  ["Produktseite (microsoft.com)", "Produktinformationen und Szenarien", "@product"],
+];
+
+/* ---------- Englische Fassung (nur die Texte, Struktur und Fakten bleiben gleich) ---------- */
+const EN = {
+  src: [
+    ["Defender for Cloud – overview", "Platform, CNAPP pillars and all plans"],
+    ["Multicloud support matrix", "Which plan runs where (Azure, AWS, GCP)"],
+    ["Support matrix for cloud environments", "Details on regions and clouds"],
+    ["Product page (microsoft.com)", "Product information and scenarios"],
+  ],
+  pillars: {
+    cspm: { n: "Pillar 1", name: "Security posture", full: "Security posture (CSPM)", sub: "Find risks and misconfigurations before they can be exploited." },
+    dev: { n: "Pillar 2", name: "Code & pipelines", full: "DevSecOps", sub: "Security from the first line of code and in pipelines, before release." },
+    ai: { n: "Pillar 3", name: "AI security", full: "AI security", sub: "Discover, secure and protect generative AI applications." },
+    cwpp: { n: "Pillar 4", name: "Protecting running workloads", full: "Workload protection (CWPP)", sub: "Protect servers, containers, data, web apps and more against attacks at runtime." },
+  },
+  services: {
+    cspm: { sub: "Cloud Security Posture Management",
+      tip: "Finds misconfigurations and shows possible attack paths.",
+      protects: "The configuration and security posture of your whole environment in Azure, AWS, Google Cloud and on-premises.",
+      how: ["Free (Foundational CSPM): Secure Score, recommendations and central policies based on the Microsoft Cloud Security Benchmark",
+            "Defender CSPM (paid): attack path analysis, cloud security explorer, governance, compliance checks and risk prioritization",
+            "Agentless vulnerability scanning, data security posture (DSPM) and AI security posture (AI-SPM)"],
+      envNotes: { az: "Ready to use", aws: "Connect the AWS account with a connector", gcp: "Connect the Google Cloud project with a connector", hyb: "Free foundational features only (inventory, Secure Score, recommendations) – the advanced Defender CSPM features apply to the clouds" },
+      envNote: "According to the multicloud matrix, inventory, Secure Score, recommendations and workflow automation are also available for on-premises resources; the paid features (e.g. attack paths, governance) for Azure, AWS and Google Cloud.",
+      docs: ["Overview & plan differences", "Attack path analysis", "Data security posture", "Secure Score", "Connect AWS", "Connect Google Cloud", "Enable Defender CSPM"],
+      price: "Foundational CSPM is free; Defender CSPM is a paid plan, billed by protected resources." },
+    devops: { sub: "Code and pipeline security",
+      tip: "Checks code, pipelines and infrastructure templates for risks.",
+      protects: "Code, pipelines and infrastructure templates in Azure DevOps, GitHub and GitLab.",
+      how: ["Results from code, secret and dependency scans in one central place",
+            "Secure infrastructure-as-code (IaC) templates and container images before misconfigurations go live",
+            "Prioritize fixing critical issues through pull request annotations (code-to-cloud context)"],
+      envNote: "Environment-independent: DevOps security protects code platforms (Azure DevOps, GitHub, GitLab) and is not tied to a specific cloud. Advanced features require Defender CSPM.",
+      docs: ["Overview", "DevOps security posture", "Connect GitHub", "Connect Azure DevOps", "Connect GitLab"],
+      price: "Advanced DevOps features (such as pull request annotations and code-to-cloud mapping) require the paid Defender CSPM plan; the free plan includes basic Azure DevOps recommendations." },
+    aiservices: { sub: "AI threat protection",
+      tip: "Protects generative AI applications in real time.",
+      protects: "Generative AI applications and agents that use Azure OpenAI and Azure AI models.",
+      how: ["Identifies threats such as data leaks, jailbreaks and credential theft in real time",
+            "Works together with Azure AI Content Safety (Prompt Shields) and Microsoft Threat Intelligence",
+            "Alerts come together in the Defender XDR portal; AI-SPM (in Defender CSPM) inventories AI workloads"],
+      envNote: "Currently for Azure AI services; only text tokens are scanned. AI security posture (AI-SPM) in Defender CSPM additionally covers AWS.",
+      docs: ["AI threat protection", "Enable threat protection", "Discover AI workloads (AI-SPM)"],
+      price: "Free 30-day trial, limited to 75 billion scanned tokens (per the pricing page)." },
+    servers: { sub: "Protection for Windows and Linux servers",
+      tip: "Threat detection for servers in the cloud and on-premises.",
+      protects: "Windows and Linux servers (virtual and physical machines) in Azure, AWS, Google Cloud and on-premises.",
+      how: ["Threat detection and advanced protection for servers",
+            "Integration of Defender for Endpoint (EDR), vulnerability scanning and malware scanning",
+            "Two plans (Plan 1 and Plan 2) with different feature sets"],
+      envNotes: { az: "Ready to use", aws: "Onboarding via Azure Arc", gcp: "Onboarding via Azure Arc", hyb: "Onboarding via Azure Arc" },
+      envNote: "Servers outside Azure are connected via Azure Arc.",
+      docs: ["Overview & plans", "Plan the deployment", "Support matrix", "Enable the plan"],
+      price: "Two plans (Plan 1 and Plan 2); the differences are described in the overview." },
+    containers: { sub: "Protection for containers and Kubernetes",
+      tip: "Hardening, vulnerability assessment and runtime protection.",
+      protects: "Kubernetes clusters, nodes and container images in Azure (AKS), AWS (EKS), Google Cloud (GKE) and Arc-enabled environments.",
+      how: ["Hardening of the Kubernetes environment", "Vulnerability assessment for container images", "Runtime protection for Kubernetes nodes and clusters"],
+      envNotes: { az: "Azure Kubernetes Service (AKS)", aws: "Amazon EKS", gcp: "Google Kubernetes Engine (GKE)", hyb: "On-premises Kubernetes clusters via Azure Arc" },
+      envNote: "On-premises Kubernetes clusters are connected via Azure Arc.",
+      docs: ["Overview", "Architecture", "Support matrix", "Enable for Azure", "Enable on-premises / IaaS (Azure Arc)"],
+      price: "Billed by virtual cores (vCores) of the Kubernetes worker nodes; registry vulnerability scans are included to a certain extent (per the pricing page)." },
+    databases: { sub: "Protection for databases",
+      tip: "SQL, open-source databases and Cosmos DB.",
+      protects: "Azure SQL and SQL Server (on VMs and machines), open-source relational databases (PostgreSQL, MySQL, MariaDB) and Azure Cosmos DB.",
+      how: ["Attack detection and threat response for your entire database estate",
+            "One plan per database type – coverage differs by environment (see table)",
+            "Alerts with activity details, MITRE ATT&CK tactic and recommended actions"],
+      envNotes: { az: "All four database types", aws: "SQL Server on machines and open-source databases (Amazon RDS)", gcp: "SQL Server on machines", hyb: "SQL Server on machines, via Azure Arc" },
+      envNote: "Differs per database type – the table shows what is protected where.",
+      parts: ["Azure SQL databases", "SQL Server on machines", "Open-source relational databases", "Azure Cosmos DB"],
+      docs: ["SQL Server on machines", "Azure SQL", "Open-source relational databases", "Azure Cosmos DB", "Multicloud support matrix", "Enable the plan"],
+      price: "Priced separately per database type; Cosmos DB is billed by throughput (RU) (per the pricing page)." },
+    storage: { sub: "Protection for storage and files",
+      tip: "Malware scanning and threat detection for Azure Storage.",
+      protects: "Azure Blob Storage, Azure Files and Azure Data Lake Storage Gen2.",
+      how: ["Malware scanning of uploaded files", "Detects storage-specific threats and misuse of SAS tokens", "Detects leaks of sensitive data"],
+      envNotes: { aws: "For S3 buckets: data security posture via Defender CSPM", gcp: "For Cloud Storage buckets: data security posture via Defender CSPM", hyb: "According to Microsoft Learn, connecting on-premises storage is not provided" },
+      envNote: "According to Microsoft Learn (multicloud matrix), the plan protects Azure storage accounts only. Data in Amazon S3 or Google Cloud Storage can be covered through the data security features (DSPM) of Defender CSPM – but that is a different plan.",
+      docs: ["Overview", "Malware scanning", "Sensitive data threat detection", "Data security posture (DSPM)", "Enable the plan"],
+      price: "Billed per storage account and by transactions; malware scanning is billed by gigabytes scanned (per the pricing page)." },
+    appservice: { sub: "Protection for web apps",
+      tip: "Detects attacks on web applications.",
+      protects: "Web apps and APIs running on Azure App Service.",
+      how: ["Identifies attacks on applications running in App Service", "Alerts you in Defender for Cloud so you can respond"],
+      envNote: "Azure App Service only.",
+      docs: ["Overview", "Enable the plan"] },
+    apis: { sub: "Protection for APIs",
+      tip: "Visibility and threat detection for APIs.",
+      protects: "Business-critical APIs published in Azure API Management.",
+      how: ["Visibility into business-critical APIs (inventory, unauthenticated and unused APIs)", "Improves API security posture and the prioritization of security patches", "Detects active threats in real time, including OWASP Top 10 attacks"],
+      envNote: "Currently for APIs published in Azure API Management.",
+      docs: ["Overview", "Deploy"],
+      price: "Plans in five tiers with a call limit at subscription level; overages are billed additionally (per the pricing page)." },
+    keyvault: { sub: "Protection for key vaults",
+      tip: "Detects suspicious access to keys and secrets.",
+      protects: "Azure Key Vault accounts with your keys, secrets and certificates.",
+      how: ["Detects unusual and potentially harmful access attempts", "Detects attempts to exploit Key Vault accounts"],
+      envNote: "Azure Key Vault only.",
+      docs: ["Overview", "Enable the plan"] },
+    arm: { sub: "Protection for Azure management",
+      tip: "Monitors management operations in Azure.",
+      protects: "Management operations in Azure (Azure Resource Manager) – in other words, who makes changes in your cloud.",
+      how: ["Monitors resource management operations automatically", "Detects unusual and potentially harmful activity"],
+      envNote: "Azure Resource Manager only.",
+      docs: ["Overview", "Enable the plan"] },
+  },
+};
+
+/* ---------- Oberflächentexte ---------- */
+const UI = {
+  de: {
+    title: "Microsoft Defender for Cloud – Überblick", home: "Überblick", plat: "Plattform", themeT: "Hell/Dunkel umschalten", langT: "Sprache", brandA: "Zur Übersicht", navA: "Hauptnavigation",
+    footer: "Vereinfachte Übersicht auf Basis der offiziellen Microsoft-Dokumentation (Learn: Multicloud-Unterstützungsmatrix) und der Azure-Preisseite. Funktionsumfang, Verfügbarkeit und Preise ändern sich regelmäßig – verbindlich sind die verlinkten Microsoft-Seiten. Links führen auf die deutsche Learn-Version.",
+    eyebrow: "Microsoft Security", h1: "Defender for Cloud<br>einfach erklärt",
+    lead: "Eine Plattform, die Cloud, Code und laufende Workloads in Azure, AWS, Google Cloud und lokal absichert – aufgeteilt in einzelne Schutz-Services, die Sie bei Bedarf kombinieren.",
+    ctaPlat: "Plattform kennenlernen", ctaPrice: "Preise ansehen",
+    steps: [["Umgebung wählen", "Wo laufen Ihre Systeme – Azure, AWS, Google Cloud, lokal?"], ["Service anklicken", "Passende Services werden hervorgehoben."], ["Details, Links und Preise", "Was wird wie geschützt, mit offiziellen Quellen."]],
+    secH: "Welche Services passen zu Ihrer Umgebung?", secP: "Wählen Sie eine oder mehrere Umgebungen – nicht passende Services werden abgeblendet.",
+    fEnv: "Umgebung", fRule: "Trefferregel", reset: "Zurücksetzen",
+    modes: [["all", "Alle gewählten"], ["any", "Mindestens eine"], ["only", "Nur diese"]],
+    fnote: "Hybrid / On-Prem bedeutet: lokale Systeme, die über Azure Arc angebunden sind. Ganz ohne Azure-Anbindung läuft kein Service. Defender for DevOps schützt Code-Plattformen und ist von der Umgebung unabhängig – es bleibt daher immer sichtbar.",
+    viewsA: "Ansicht", views: { dg: "Diagramm", matrix: "Matrix", map: "Karte" },
+    legendL: "Pro Service je Umgebung:", lf: "Unterstützt", lp: "Teilweise", ln: "Nicht unterstützt", lbl: ["Nicht unterstützt", "Teilweise", "Unterstützt"],
+    yes: "Ja", partial: "Teilweise", no: "Nein", agn: "Unabhängig von der Umgebung", agnS: "Umgebungsunabhängig", epA: "Unterstützte Umgebungen",
+    ofN: (n, total) => `von ${total} Services`, and: "und", or: "oder",
+    fOnly: (l) => ` laufen ausschließlich in ${l}`, fAny: (l) => ` unterstützen mindestens ${l}`, fAll: (l) => ` unterstützen ${l}`,
+    pfT: "Microsoft Defender for Cloud", pfP: "Cloud Native Application Protection Platform (CNAPP): ein gemeinsamer Blick auf Sicherheitslage, Code und Laufzeitschutz – für alle Umgebungen.", pfGo: "Plattform ansehen",
+    mxSvc: "Service", mxAgn: "Umgebungsunabhängig – schützt GitHub, Azure DevOps und GitLab",
+    crumbA: "Pfad", crumbDfc: "Defender for Cloud",
+    priceH: "Preise", priceHint: "Foundational CSPM ist kostenlos; Defender CSPM und die Workload-Pläne sind kostenpflichtig und werden nach geschützten Ressourcen abgerechnet. Konkrete Preise stehen nur auf der Preisseite (abhängig von Land, Währung und Vertrag).",
+    pl1: "Preise: Defender for Cloud", pl2: "Kostenrechner für Defender for Cloud", pl3: "Azure-Preisrechner",
+    whatH: "Was ist Defender for Cloud?", whatP: "Eine einheitliche Lösung, die mehrere Cloud-Sicherheitstools kombiniert, um Anwendungen über den gesamten Lebenszyklus zu schützen: von der Konfiguration über den Code bis zum laufenden Betrieb. Sie schützt Azure-, AWS-, Google-Cloud- und lokale Ressourcen und ist ins Defender-XDR-Portal integriert. Zusätzlich gibt es KI-Sicherheit für generative KI-Anwendungen.",
+    pillH: "Die vier Säulen", whereH: "Wo läuft es?",
+    whereNote: "Ein Klick auf eine Umgebung zeigt in der Übersicht nur die passenden Services. Hybrid / On-Prem bedeutet lokale Ressourcen, die über Azure Arc mit Defender for Cloud verbunden werden – ein Service, der völlig ohne Azure-Anbindung läuft, ist nicht vorgesehen.",
+    integH: "Integration", portal: "Microsoft Defender-Portal", xdr: "Integration mit Defender XDR", docsH: "Offizielle Dokumentation", back: "Zur Übersicht",
+    protH: "Was wird geschützt?", howH: "Wie wird geschützt?", partsT: "Datenbanktyp", start: "Einstieg", prev: "Vorheriger Service", next: "Nächster Service",
+    dgHub: "Plattform ansehen", dgPillars: "Nummer = Säule", dgNarrow: "Das Diagramm braucht mehr Platz – hier die Kartenansicht.",
+    dgHint: "Die Farbe zeigt den Bereich. Ein Klick auf einen Baustein öffnet die Details, ein Klick auf die Mitte die Plattform.",
+  },
+  en: {
+    title: "Microsoft Defender for Cloud – Overview", home: "Overview", plat: "Platform", themeT: "Switch light/dark", langT: "Language", brandA: "Back to overview", navA: "Main navigation",
+    footer: "Simplified overview based on the official Microsoft documentation (Learn: multicloud support matrix) and the Azure pricing page. Features, availability and prices change regularly – the linked Microsoft pages are authoritative. Links open the English Learn version.",
+    eyebrow: "Microsoft Security", h1: "Defender for Cloud<br>explained simply",
+    lead: "One platform that secures cloud, code and running workloads in Azure, AWS, Google Cloud and on-premises – split into individual protection services that you combine as needed.",
+    ctaPlat: "Explore the platform", ctaPrice: "View pricing",
+    steps: [["Choose your environment", "Where do your systems run – Azure, AWS, Google Cloud, on-premises?"], ["Click a service", "Matching services are highlighted."], ["Details, links and pricing", "What is protected and how, with official sources."]],
+    secH: "Which services fit your environment?", secP: "Select one or more environments – services that do not match are dimmed.",
+    fEnv: "Environment", fRule: "Match rule", reset: "Reset",
+    modes: [["all", "All selected"], ["any", "At least one"], ["only", "Only these"]],
+    fnote: "Hybrid / On-Prem means: on-premises systems connected through Azure Arc. No service runs completely without an Azure connection. Defender for DevOps protects code platforms and is independent of the environment – so it always stays visible.",
+    viewsA: "View", views: { dg: "Diagram", matrix: "Matrix", map: "Map" },
+    legendL: "Per service and environment:", lf: "Supported", lp: "Partial", ln: "Not supported", lbl: ["Not supported", "Partial", "Supported"],
+    yes: "Yes", partial: "Partial", no: "No", agn: "Environment-independent", agnS: "Environment-independent", epA: "Supported environments",
+    ofN: (n, total) => `of ${total} services`, and: "and", or: "or",
+    fOnly: (l) => ` support only ${l}`, fAny: (l) => ` support at least ${l}`, fAll: (l) => ` support ${l}`,
+    pfT: "Microsoft Defender for Cloud", pfP: "Cloud Native Application Protection Platform (CNAPP): one shared view of security posture, code and runtime protection – for all environments.", pfGo: "View platform",
+    mxSvc: "Service", mxAgn: "Environment-independent – protects GitHub, Azure DevOps and GitLab",
+    crumbA: "Path", crumbDfc: "Defender for Cloud",
+    priceH: "Pricing", priceHint: "Foundational CSPM is free; Defender CSPM and the workload plans are paid and billed by protected resources. Actual prices are only shown on the pricing page (depending on country, currency and contract).",
+    pl1: "Pricing: Defender for Cloud", pl2: "Cost calculator for Defender for Cloud", pl3: "Azure pricing calculator",
+    whatH: "What is Defender for Cloud?", whatP: "A unified solution that combines several cloud security tools to protect applications across their entire lifecycle: from configuration through code to runtime. It protects Azure, AWS, Google Cloud and on-premises resources and is integrated into the Defender XDR portal. It also provides AI security for generative AI applications.",
+    pillH: "The four pillars", whereH: "Where does it run?",
+    whereNote: "Selecting an environment shows only the matching services in the overview. Hybrid / On-Prem means on-premises resources connected to Defender for Cloud through Azure Arc – no service runs completely without an Azure connection.",
+    integH: "Integration", portal: "Microsoft Defender portal", xdr: "Integration with Defender XDR", docsH: "Official documentation", back: "Back to overview",
+    protH: "What is protected?", howH: "How is it protected?", partsT: "Database type", start: "Start here", prev: "Previous service", next: "Next service",
+    dgHub: "View platform", dgPillars: "Number = pillar", dgNarrow: "The diagram needs more room – showing the map view instead.",
+    dgHint: "Colour shows the area. Click a node to open its details, or the centre for the platform.",
+  },
+};
+
+/* ---------- Sprache ---------- */
+const storedLang = (() => { try { return localStorage.getItem("dfc-lang"); } catch (e) { return null; } })();
+let lang = new URLSearchParams(location.search).get("lang") || storedLang || (/^de/i.test(navigator.language) ? "de" : "en");
+if (!UI[lang]) lang = "de";
+const t = (k) => UI[lang][k];
+const LB = () => "https://learn.microsoft.com/" + (lang === "en" ? "en-us" : "de-de") + "/azure/defender-for-cloud/";
+const PRICE = () => "https://azure.microsoft.com/" + (lang === "en" ? "en-us" : "de-de") + "/pricing/details/defender-for-cloud/";
+const CALC = () => "https://azure.microsoft.com/" + (lang === "en" ? "en-us" : "de-de") + "/pricing/calculator/";
+const PRODUCT = () => "https://www.microsoft.com/" + (lang === "en" ? "en-us" : "de-de") + "/security/business/cloud-security/microsoft-defender-cloud";
+let PILLARS = [], SERVICES = [], CORE = [], SRC = [];
+function build() {
+  const en = lang === "en";
+  PILLARS = PILLARS_DE.map((p) => (en ? { ...p, ...EN.pillars[p.id] } : p));
+  SERVICES = SERVICES_DE.map((s) => {
+    if (!en) return s;
+    const e = EN.services[s.id];
+    const o = { ...s, ...e };
+    o.docs = s.docs.map(([, slug], i) => [e.docs[i], slug]);
+    if (s.parts) o.parts = s.parts.map((r, i) => [e.parts[i], ...r.slice(1)]);
+    return o;
+  });
+  CORE = SERVICES.filter((s) => !s.agn);
+  SRC = SRC_DE.map(([a, b, slug], i) => (en ? [EN.src[i][0], EN.src[i][1], slug] : [a, b, slug]));
+}
+
+const $ = (s, r = document) => r.querySelector(s);
+const pil = (id) => PILLARS.find((p) => p.id === id);
+const svc = (id) => SERVICES.find((s) => s.id === id);
+const url = (s) => (s === "@product" ? PRODUCT() : s.startsWith("http") ? s : LB() + s);
+const lvl = (s, e) => (s.agn ? 2 : s.env[e]);
+const sup = (s, e) => s.agn || s.env[e] > 0;
+const state = { env: new Set(), mode: "all", view: "dg" };
+
+function matches(s) {
+  const S = [...state.env];
+  if (!S.length || s.agn) return true;
+  if (state.mode === "all") return S.every((e) => sup(s, e));
+  if (state.mode === "any") return S.some((e) => sup(s, e));
+  return S.every((e) => sup(s, e)) && ENVS.map((x) => x.id).filter((e) => !S.includes(e)).every((e) => !sup(s, e));
+}
+const envName = (id) => ENVS.find((e) => e.id === id).name;
+function joinList(a, w) { return a.length > 1 ? a.slice(0, -1).join(", ") + " " + w + " " + a[a.length - 1] : a[0]; }
+function describeFilter() {
+  const S = [...state.env].map(envName);
+  const n = CORE.filter(matches).length;
+  let r = `<span class="n">${n}</span><span>${t("ofN")(n, CORE.length)}`;
+  if (S.length) r += state.mode === "only" ? t("fOnly")(joinList(S, t("and"))) : state.mode === "any" ? t("fAny")(joinList(S, t("or"))) : t("fAll")(joinList(S, t("and")));
+  return r + "</span>";
+}
+
+function mk(tag, cls, html, attrs) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  if (attrs) Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+  return n;
+}
+const epHtml = (s) => s.agn
+  ? `<div class="agn">${ico("link", 13, 2)}${t("agn")}</div>`
+  : `<div class="eps" aria-label="${t("epA")}">${ENVS.map((e) => { const v = s.env[e.id]; return `<span class="ep ${["n", "p", "f"][v]}${state.env.has(e.id) ? " sel" : ""}" title="${e.name}: ${t("lbl")[v]}">${e.short}</span>`; }).join("")}</div>`;
+const stHtml = (v) => v === 2
+  ? `<span class="st f"><span class="ic">${ico("check", 13, 2.6)}</span>${t("yes")}</span>`
+  : v === 1 ? `<span class="st p"><span class="ic">${ico("half", 14, 2)}</span>${t("partial")}</span>`
+  : `<span class="st n"><span class="ic">${ico("dash", 14, 2)}</span>${t("no")}</span>`;
+
+/* ---------- Startseite ---------- */
+let homePaint = null, homeNarrow = false;
+function viewHome() {
+  const v = mk("div", "view");
+  const stp = t("steps");
+  v.innerHTML = `
+  <section class="hero"><div class="wrap">
+    <div>
+      <div class="eyebrow">${t("eyebrow")}</div>
+      <h1>${t("h1")}</h1>
+      <p class="lead">${t("lead")}</p>
+      <div class="cta"><a class="btn primary" href="#/platform">${t("ctaPlat")} ${ico("arr", 16, 2)}</a><a class="btn" href="${PRICE()}" target="_blank" rel="noopener">${t("ctaPrice")} ${ico("ext", 15, 2)}</a></div>
+    </div>
+    <ol class="steps">${stp.map(([b, s]) => `<li><div><b>${b}</b><span>${s}</span></div></li>`).join("")}</ol>
+  </div></section>
+  <div class="wrap"><section class="section" style="padding-top:36px">
+    <div class="sec-h"><div><h2>${t("secH")}</h2><p>${t("secP")}</p></div></div>
+    <div class="filter" id="flt">
+      <div class="frow"><span class="flabel">${t("fEnv")}</span><div class="chips" id="chips"></div>
+        <div class="fresult"><span id="res" style="display:flex;align-items:baseline;gap:10px"></span><button class="linkbtn" id="reset" type="button" hidden>${t("reset")}</button></div></div>
+      <div class="frow"><span class="flabel">${t("fRule")}</span><div class="seg" id="mode" role="group" aria-label="${t("fRule")}"></div>
+        <span class="fnote">${t("fnote")}</span></div>
+    </div>
+    <div class="tabs"><div class="seg" id="views" role="tablist" aria-label="${t("viewsA")}"></div></div>
+    <div id="content"></div>
+    <div class="legend"><span>${t("legendL")}</span>
+      <span class="ep f" style="padding:0 12px">${t("lf")}</span><span class="ep p" style="padding:0 12px">${t("lp")}</span><span class="ep n" style="padding:0 12px">${t("ln")}</span></div>
+  </section></div>`;
+
+  const chips = $("#chips", v);
+  ENVS.forEach((e) => {
+    const b = mk("button", "chip", `${ico(e.ico, 17, 1.8)}${e.name}`, { type: "button", "aria-pressed": "false", "data-e": e.id });
+    b.addEventListener("click", () => { state.env.has(e.id) ? state.env.delete(e.id) : state.env.add(e.id); paint(); });
+    chips.appendChild(b);
+  });
+  t("modes").forEach(([k, label]) => {
+    const b = mk("button", "", label, { type: "button", "data-m": k });
+    b.addEventListener("click", () => { state.mode = k; paint(); });
+    $("#mode", v).appendChild(b);
+  });
+  [["dg", "hub"], ["matrix", "table"], ["map", "grid"]].forEach(([k, i]) => {
+    const b = mk("button", "", `<span style="display:inline-flex;align-items:center;gap:8px">${ico(i, 16, 1.9)}${t("views")[k]}</span>`, { type: "button", role: "tab", "data-v": k });
+    b.addEventListener("click", () => { state.view = k; paint(); });
+    $("#views", v).appendChild(b);
+  });
+  $("#reset", v).addEventListener("click", () => { state.env.clear(); state.mode = "all"; paint(); });
+
+  function paint() {
+    v.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", state.env.has(c.dataset.e)));
+    v.querySelectorAll("#mode button").forEach((c) => c.setAttribute("aria-pressed", state.mode === c.dataset.m));
+    $("#mode", v).dataset.off = state.env.size === 0;
+    v.querySelectorAll("#views button").forEach((c) => c.setAttribute("aria-selected", state.view === c.dataset.v));
+    $("#res", v).innerHTML = describeFilter();
+    $("#reset", v).hidden = state.env.size === 0;
+    const c = $("#content", v); c.innerHTML = "";
+    const cw = c.clientWidth || Math.min(document.documentElement.clientWidth, 1240) - (window.innerWidth <= 720 ? 36 : 64);
+    homeNarrow = state.view === "dg" && cw < 940;
+    c.appendChild(homeNarrow ? narrowMap() : state.view === "map" ? mapView() : state.view === "matrix" ? matrixView() : diagramView());
+  }
+  homePaint = paint;
+  v.__paint = paint;
+  paint();
+  return v;
+}
+
+function tileHtml(s) {
+  return `<div class="top-r"><span class="ib">${ico(s.ico, 20, 1.7)}</span><span class="arrow">${ico("chevr", 18, 2)}</span></div>
+    <div class="nm"><small>${s.pre}</small><b>${s.short}</b></div>
+    <div class="ds">${s.tip}</div>${epHtml(s)}`;
+}
+function mapView() {
+  const w = mk("div");
+  w.appendChild(mk("a", "platform", `<span class="pi">${ico("shield", 28, 1.7)}</span><div><h3>${t("pfT")}</h3><p>${t("pfP")}</p></div><span class="go">${t("pfGo")} ${ico("arr", 15, 2)}</span>`, { href: "#/platform" }));
+  const map = mk("div", "map");
+  PILLARS.forEach((p) => {
+    const list = SERVICES.filter((s) => s.pillar === p.id);
+    const g = mk("section", "group" + (list.length > 2 ? " wide" : ""), `<div class="ghead"><span class="ib">${ico(p.ico, 18, 1.8)}</span><h3>${p.name}</h3><p>${p.sub}</p></div><div class="tiles"></div>`, { "data-p": p.id });
+    list.forEach((s) => g.querySelector(".tiles").appendChild(mk("a", "tile" + (matches(s) ? "" : " off"), tileHtml(s), { href: "#/s/" + s.id })));
+    map.appendChild(g);
+  });
+  w.appendChild(map);
+  return w;
+}
+function narrowMap() {
+  const w = mk("div");
+  w.appendChild(mk("div", "note", `${ico("info", 18, 1.8)}<span>${t("dgNarrow")}</span>`));
+  w.appendChild(mapView());
+  return w;
+}
+function matrixView() {
+  const sel = (e) => (state.env.has(e) ? " col-sel" : "");
+  let h = `<div class="tablewrap"><table><thead><tr><th style="min-width:280px">${t("mxSvc")}</th>${ENVS.map((e) => `<th class="c${sel(e.id)}"><span class="eh">${ico(e.ico, 16, 1.9)}${e.name}</span></th>`).join("")}</tr></thead><tbody>`;
+  PILLARS.forEach((p) => {
+    h += `<tr class="gr" data-p="${p.id}"><td colspan="5"><span class="gl"><span class="pdot"></span>${p.name}</span></td></tr>`;
+    SERVICES.filter((s) => s.pillar === p.id).forEach((s) => {
+      h += `<tr class="row${matches(s) ? "" : " off"}" data-id="${s.id}" data-p="${p.id}" tabindex="0"><td><div class="rn"><span class="ib">${ico(s.ico, 17, 1.8)}</span><div><b>${s.name}</b><span>${s.sub}</span></div></div></td>`;
+      h += s.agn ? `<td class="c" colspan="4"><span class="agncell">${t("mxAgn")}</span></td>` : ENVS.map((e) => `<td class="c${sel(e.id)}">${stHtml(s.env[e.id])}</td>`).join("");
+      h += `</tr>`;
+    });
+  });
+  const w = mk("div", "", h + "</tbody></table></div>");
+  w.querySelectorAll("tr.row").forEach((r) => {
+    const open = () => { location.hash = "#/s/" + r.dataset.id; };
+    r.addEventListener("click", open);
+    r.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+  });
+  return w;
+}
+
+/* ---------- Diagramm (Services im Kreis um die Plattform) ---------- */
+function diagramView() {
+  const w = mk("div");
+  const dg = mk("div", "dg");
+  dg.innerHTML = `<svg class="dg-lines" aria-hidden="true"></svg>
+    <a class="dg-hub" href="#/platform"><span class="pi">${ico("shield", 26, 1.7)}</span><small>Microsoft</small><b>Defender for Cloud</b><em>CNAPP</em><span class="go">${t("dgHub")} ${ico("arr", 14, 2)}</span></a>`;
+  SERVICES.forEach((s) => {
+    const mps = s.agn
+      ? `<div class="agn sm">${ico("link", 12, 2)}${t("agnS")}</div>`
+      : `<div class="mps">${ENVS.map((e) => { const v = s.env[e.id]; return `<span class="mp ${["n", "p", "f"][v]}${state.env.has(e.id) ? " sel" : ""}" title="${e.name}: ${t("lbl")[v]}">${e.short}</span>`; }).join("")}</div>`;
+    dg.appendChild(mk("a", "dn" + (matches(s) ? "" : " off"), `<span class="pdot" title="${pil(s.pillar).full}"></span>
+      <div class="dnh"><span class="ib">${ico(s.ico, 18, 1.8)}</span><div class="nm"><small>${s.pre}</small><b>${s.short}</b></div></div>${mps}`, { href: "#/s/" + s.id, "data-id": s.id, "data-p": s.pillar, title: s.tip }));
+  });
+  w.appendChild(dg);
+  w.appendChild(mk("div", "legend dg-legend", `<span>${t("dgHint")}</span>
+    <span class="pl">${PILLARS.map((p) => `<button type="button" class="pk" data-p="${p.id}" title="${p.full}"><span class="pdot"></span>${p.name}</button>`).join("")}</span>`));
+
+  const NW = 196, NH = 84, H = 700;
+  function layout() {
+    const W = dg.clientWidth;
+    if (!W) return;
+    dg.style.height = H + "px";
+    const cx = W / 2, cy = H / 2, n = SERVICES.length;
+    const rx = W / 2 - NW / 2 - 14, ry = H / 2 - NH / 2 - 14;
+    const svg = $(".dg-lines", dg);
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    let lines = "";
+    SERVICES.forEach((s, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      const x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+      const node = $(`.dn[data-id="${s.id}"]`, dg);
+      node.style.left = x - NW / 2 + "px"; node.style.top = y - NH / 2 + "px";
+      lines += `<line data-id="${s.id}" data-p="${s.pillar}" class="${matches(s) ? "" : "off"}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`;
+    });
+    svg.innerHTML = lines;
+  }
+  dg.querySelectorAll(".dn").forEach((nd) => {
+    const on = (f) => { const l = dg.querySelector(`line[data-id="${nd.dataset.id}"]`); if (l) l.classList.toggle("hl", f); };
+    nd.addEventListener("mouseenter", () => on(true)); nd.addEventListener("mouseleave", () => on(false));
+    nd.addEventListener("focus", () => on(true)); nd.addEventListener("blur", () => on(false));
+  });
+  const focusP = (id) => {
+    dg.classList.toggle("pf", !!id);
+    dg.querySelectorAll(".dn, line").forEach((e) => e.classList.toggle("pfm", !!id && e.dataset.p === id));
+  };
+  w.querySelectorAll(".pk").forEach((b) => {
+    b.addEventListener("mouseenter", () => focusP(b.dataset.p)); b.addEventListener("mouseleave", () => focusP(null));
+    b.addEventListener("focus", () => focusP(b.dataset.p)); b.addEventListener("blur", () => focusP(null));
+  });
+  requestAnimationFrame(layout);
+  new ResizeObserver(layout).observe(dg);
+  return w;
+}
+
+/* ---------- Gemeinsame Bausteine ---------- */
+function crumbs(parts) {
+  return `<nav class="crumbs wrap" aria-label="${t("crumbA")}">${parts.map(([x, h]) => (h ? `<a href="${h}">${x}</a>` : `<span>${x}</span>`)).join(`<span style="display:inline-flex">${ico("chevr", 12, 2.2)}</span>`)}</nav>`;
+}
+function linkEl(href, left, label, small, cls) {
+  return mk("a", cls || "", `<span class="l">${ico(left, 18, 1.8)}</span><span>${label}${small ? `<small>${small}</small>` : ""}</span><span class="r">${ico("ext", 15, 1.9)}</span>`, { href, target: "_blank", rel: "noopener" });
+}
+function priceBlock(hint) {
+  const p = mk("section", "panel", `<h2>${t("priceH")}</h2><div class="links"></div><div class="hint">${hint || t("priceHint")}</div>`);
+  const l = $(".links", p);
+  l.appendChild(linkEl(PRICE(), "tag", t("pl1"), "azure.microsoft.com", "price"));
+  l.appendChild(linkEl(LB() + "cost-calculator", "tag", t("pl2"), "learn.microsoft.com"));
+  l.appendChild(linkEl(CALC(), "tag", t("pl3"), "azure.microsoft.com"));
+  return p;
+}
+
+/* ---------- Plattformseite ---------- */
+function viewPlatform() {
+  const v = mk("div", "view");
+  v.innerHTML = crumbs([[t("home"), "#/"], [t("crumbDfc"), null]]) +
+    `<div class="wrap"><div class="dhead"><span class="big">${ico("shield", 32, 1.7)}</span><div><small>Microsoft</small><h1>Defender for Cloud</h1><div class="sub">Cloud Native Application Protection Platform (CNAPP)</div></div><div class="nv"><a class="btn" href="#/">${ico("chevl", 14, 2.2)} ${t("back")}</a></div></div>
+    <div class="layout"><div id="mainc"></div><aside class="side" id="side"></aside></div></div>`;
+  const m = $("#mainc", v);
+  m.appendChild(mk("section", "panel", `<h2>${t("whatH")}</h2><p>${t("whatP")}</p>`));
+  const pl = mk("section", "panel", `<h2>${t("pillH")}</h2><div class="pillars"></div>`);
+  PILLARS.forEach((p) => {
+    const list = SERVICES.filter((s) => s.pillar === p.id);
+    pl.querySelector(".pillars").appendChild(mk("div", "pcard", `<div class="ph"><span class="ib">${ico(p.ico, 20, 1.8)}</span><b>${p.full}</b></div><p>${p.sub}</p><div class="mini">${list.map((s) => `<a href="#/s/${s.id}">${s.name.replace("Defender for ", "").replace("Defender ", "")}</a>`).join("")}</div>`, { "data-p": p.id }));
+  });
+  m.appendChild(pl);
+  const envp = mk("section", "panel", `<h2>${t("whereH")}</h2><div class="envtiles"></div><div class="note">${ico("info", 18, 1.8)}<span>${t("whereNote")}</span></div>`);
+  ENVS.forEach((e) => {
+    const c = CORE.filter((s) => sup(s, e.id)).length;
+    const b = mk("button", "etile", `<div class="en">${ico(e.ico, 17, 1.8)}${e.name}</div><b>${c}</b><span class="u">${t("ofN")(c, CORE.length)}</span>`, { type: "button" });
+    b.addEventListener("click", () => { state.env = new Set([e.id]); state.mode = "all"; location.hash = "#/"; });
+    envp.querySelector(".envtiles").appendChild(b);
+  });
+  m.appendChild(envp);
+  const side = $("#side", v);
+  const integ = mk("section", "panel", `<h2>${t("integH")}</h2><div class="links"></div>`);
+  $(".links", integ).appendChild(linkEl("https://security.microsoft.com", "portal", t("portal"), "security.microsoft.com"));
+  $(".links", integ).appendChild(linkEl(LB() + "concept-integration-365", "siem", t("xdr"), "learn.microsoft.com"));
+  side.appendChild(integ);
+  const docs = mk("section", "panel", `<h2>${t("docsH")}</h2><div class="links"></div>`);
+  SRC.forEach(([x, d, slug]) => $(".links", docs).appendChild(linkEl(url(slug), "doc", x, d)));
+  side.appendChild(docs);
+  side.appendChild(priceBlock());
+  return v;
+}
+
+/* ---------- Service-Detail ---------- */
+function viewService(id) {
+  const s = svc(id);
+  if (!s) return viewHome();
+  const p = pil(s.pillar), i = SERVICES.indexOf(s);
+  const prev = SERVICES[(i + SERVICES.length - 1) % SERVICES.length], next = SERVICES[(i + 1) % SERVICES.length];
+  const v = mk("div", "view");
+  v.innerHTML = crumbs([[t("home"), "#/"], [t("crumbDfc"), "#/platform"], [s.name, null]]) +
+    `<div class="wrap"><div class="dhead" data-p="${p.id}"><span class="big">${ico(s.ico, 32, 1.7)}</span><div><small>${s.pre}</small><h1>${s.short}</h1><div class="sub">${s.sub}</div><span class="pchip"><span class="pdot"></span>${p.full}</span></div>
+      <div class="nv"><a class="btn sm primary" href="#/">${ico("grid", 14, 2)} ${t("back")}</a><a class="btn sm" href="#/s/${prev.id}">${ico("chevl", 14, 2.2)} ${prev.short}</a><a class="btn sm" href="#/s/${next.id}">${next.short} ${ico("chevr", 14, 2.2)}</a></div></div>
+    <div class="layout"><div id="mainc"></div><aside class="side" id="side"></aside></div>
+    <div class="pager"><a class="pg" href="#/s/${prev.id}"><small>${ico("chevl", 13, 2.4)} ${t("prev")}</small><b>${prev.name}</b></a><a class="pg r" href="#/s/${next.id}"><small>${t("next")} ${ico("chevr", 13, 2.4)}</small><b>${next.name}</b></a></div></div>`;
+  const m = $("#mainc", v);
+  m.appendChild(mk("section", "panel", `<h2>${t("protH")}</h2><p>${s.protects}</p>`));
+  m.appendChild(mk("section", "panel", `<h2>${t("howH")}</h2><ul class="checks">${s.how.map((h) => `<li><span class="tick">${ico("check", 13, 2.8)}</span><span>${h}</span></li>`).join("")}</ul>`));
+  const et = mk("section", "panel", `<h2>${t("whereH")}</h2>`);
+  if (s.agn) {
+    et.appendChild(mk("div", "note", `${ico("link", 18, 1.8)}<span>${s.envNote}</span>`));
+  } else {
+    et.appendChild(mk("div", "envrows", ENVS.map((e) => {
+      const lv = s.env[e.id];
+      return `<div class="envrow"><div class="en">${ico(e.ico, 18, 1.8)}${e.name}</div><div>${stHtml(lv)}</div><div class="ex">${(s.envNotes && s.envNotes[e.id]) || ""}</div></div>`;
+    }).join("")));
+    if (s.parts) {
+      et.appendChild(mk("div", "parts", `<table><thead><tr><th>${t("partsT")}</th>${ENVS.map((e) => `<th class="c">${e.short}</th>`).join("")}</tr></thead><tbody>${s.parts.map((r) => `<tr><td><b>${r[0]}</b></td>${[1, 2, 3, 4].map((k) => `<td class="c">${stHtml(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`));
+    }
+    et.appendChild(mk("div", "note" + (s.id === "storage" ? " warn" : ""), `${ico("info", 18, 1.8)}<span>${s.envNote}</span>`));
+  }
+  m.appendChild(et);
+  const side = $("#side", v);
+  const docs = mk("section", "panel", `<h2>${t("docsH")}</h2><div class="links"></div>`);
+  s.docs.forEach(([x, u], k) => $(".links", docs).appendChild(linkEl(url(u), "doc", x, k === 0 ? t("start") : "")));
+  side.appendChild(docs);
+  side.appendChild(priceBlock(s.price));
+  return v;
+}
+
+/* ---------- Routing / Design / Sprache ---------- */
+function route(keepScroll) {
+  const y = window.scrollY;
+  const h = location.hash.replace(/^#\/?/, "");
+  const app = $("#app"); app.innerHTML = "";
+  if (h === "platform") app.appendChild(viewPlatform());
+  else if (h.startsWith("s/")) app.appendChild(viewService(h.slice(2)));
+  else app.appendChild(viewHome());
+  $("#n-home").classList.toggle("on", h !== "platform");
+  $("#n-plat").classList.toggle("on", h === "platform");
+  window.scrollTo(0, keepScroll ? y : 0);
+  const s = h.startsWith("s/") && svc(h.slice(2));
+  document.title = (s ? s.name + " – " : h === "platform" ? t("plat") + " – " : "") + t("title");
+}
+function applyStatic() {
+  document.documentElement.lang = lang;
+  $("#n-home").textContent = t("home"); $("#n-plat").textContent = t("plat");
+  $("#brand").setAttribute("aria-label", t("brandA")); $(".nav").setAttribute("aria-label", t("navA"));
+  $("#theme").title = t("themeT"); $("#theme").setAttribute("aria-label", t("themeT"));
+  $("#lang").setAttribute("aria-label", t("langT"));
+  document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === lang));
+  $("#foot").textContent = t("footer");
+}
+function setLang(l) {
+  if (l === lang || !UI[l]) return;
+  lang = l;
+  try { localStorage.setItem("dfc-lang", l); } catch (e) { /* ignorieren */ }
+  const q = new URLSearchParams(location.search);
+  if (q.has("lang")) { q.set("lang", l); history.replaceState(null, "", "?" + q + location.hash); }
+  build(); applyStatic(); route(true);
+}
+window.addEventListener("hashchange", () => route());
+function goHome() { state.view = "dg"; if (location.hash === "#/" || location.hash === "" || location.hash === "#") route(); else location.hash = "#/"; }
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && /^#\/(s\/|platform)/.test(location.hash)) goHome(); });
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href="#/"]');
+  if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); goHome(); }
+});
+function setTheme(x) { document.documentElement.setAttribute("data-theme", x); $("#theme").innerHTML = ico(x === "dark" ? "sun" : "moon", 18, 1.7); }
+$("#theme").addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+document.querySelectorAll("#lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.l)));
+window.addEventListener("resize", () => { const c = $("#content"); if (homePaint && c && state.view === "dg" && (c.clientWidth < 940) !== homeNarrow) homePaint(); });
+setTheme(document.documentElement.getAttribute("data-theme"));
+build(); applyStatic(); route();
+</script>
+</body>
+</html>
